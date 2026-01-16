@@ -1,0 +1,12 @@
+<mat-toolbar color="primary">
+    <span>Mi Aplicación</span>
+    <span class="spacer"></span>
+    <span>Hola, {{ (user$ | async)?.name }}</span>
+    <button mat-icon-button (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    </button>
+</mat-toolbar>
+    
+<div class="content p-4">
+    <h1>Bienvenido al Panel Principal</h1>
+</div>
