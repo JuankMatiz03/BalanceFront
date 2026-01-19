@@ -1,24 +1,42 @@
 import { inject, Injectable } from '@angular/core';
 import { ILogin } from '../../shared/interfaces/auth.interface';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
+import { IResponse } from 'src/app/shared/interfaces/response.interface';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
     private apiUrl = `${environment.apiUrl}/auth`;
     private http = inject(HttpClient);
 
-    private userSubject = new BehaviorSubject<any>(null);
-    user$ = this.userSubject.asObservable(); 
+    private tokenSubject = new BehaviorSubject<string | null>(
+        localStorage.getItem('accessToken')
+    );
+    token$ = this.tokenSubject.asObservable();
 
-    login(credentials: ILogin): Observable<any> {
-        const user = { name: 'Usuario Pro', role: 'Admin' };
-        this.userSubject.next(user);
-        return this.http.post(`${this.apiUrl}/login`, credentials);
+    login(credentials: ILogin): Observable<IResponse> {
+        return this.http.post(`${this.apiUrl}/login`, credentials)
+        .pipe(
+            map(res => res as IResponse),
+        );
     }
 
     logout() {
-        this.userSubject.next(null);
+        localStorage.removeItem('accessToken');
+        this.tokenSubject.next(null);
+    }
+
+    register(credentials: ILogin) {
+        return this.http.post(`${this.apiUrl}/register`, credentials);
+    }
+
+    saveToken(token: string) {
+        localStorage.setItem('accessToken', token);
+        this.tokenSubject.next(token);
+    }
+
+    getToken(): string | null {
+        return localStorage.getItem('accessToken');
     }
 }

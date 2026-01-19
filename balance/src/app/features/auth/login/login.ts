@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from 'src/app/core/services/auth.service';
+import { NotificationService } from 'src/app/core/services/notification.service';
 
 @Component({
   selector: 'app-login',
@@ -25,14 +26,15 @@ import { AuthService } from 'src/app/core/services/auth.service';
   styleUrl: './login.scss',
 })
 export class Login implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
+  private readonly $unsubscribe = new Subject<void>();
+  private router = inject(Router);
+
   loginForm!: FormGroup;
-  fb = inject(FormBuilder);
   authService = inject(AuthService);
-  router = inject(Router);
+  toast = inject(NotificationService)
   hide = true;
   
-  private readonly $unsubscribe = new Subject<void>();
-
   constructor() {}
 
   ngOnInit(): void {
@@ -48,10 +50,11 @@ export class Login implements OnInit, OnDestroy {
         .pipe(takeUntil(this.$unsubscribe))
         .subscribe({
           next: results => {
-            console.log("results", results)
+            this.authService.saveToken(results.token);
             this.router.navigate(['/home']); 
           },
           error: err => {
+            this.toast.showError(err.error.message)
             console.error(err)
           }
         })
