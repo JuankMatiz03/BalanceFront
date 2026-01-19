@@ -29,6 +29,10 @@ export class DebtForm {
       amount: [data?.amount || '', [Validators.required, Validators.min(1)]],
       status: [data?.status || 'Pendiente', [Validators.required]]
     });
+
+    if (data.isReadOnly) {
+      this.form.disable();
+    }
   }
 
   onSave() {

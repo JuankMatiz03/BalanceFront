@@ -24,8 +24,15 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-    <button mat-button (click)="onCancel()">Cancelar</button>
-    <button mat-raised-button color="primary" [disabled]="form.invalid" (click)="onSave()">
-        {{ data ? 'ACTUALIZAR' : 'GUARDAR' }}
-    </button>
+  <button mat-button (click)="onCancel()">{{ data?.isReadOnly ? 'Cerrar' : 'Cancelar' }}</button>
+    @if(!data?.isReadOnly) {
+        <button  
+            mat-raised-button 
+            color="primary" 
+            [disabled]="form.invalid" 
+            (click)="onSave()"
+        >
+        {{ data?.id ? 'ACTUALIZAR' : 'GUARDAR' }}
+        </button>
+    }
 </mat-dialog-actions>

@@ -13,6 +13,8 @@ import { map, Subject, takeUntil } from 'rxjs';
 import { NotificationService } from 'src/app/core/services/notification.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DebtForm } from 'src/app/shared/components/debt-form/debt-form';
+import { AuthService } from 'src/app/core/services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -31,13 +33,15 @@ import { DebtForm } from 'src/app/shared/components/debt-form/debt-form';
 })
 export class Home implements OnInit {
   private readonly $unsubscribe = new Subject<void>();
-
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private dialog = inject(MatDialog);
+  
   displayedColumns: string[] = ['description', 'amount', 'status', 'actions'];
   dataSource = new MatTableDataSource<Partial<IDebt>>([]);
   debtService = inject(DebtService)
   toast = inject(NotificationService);
   data: Partial<IDebt>[] = [];
-  private dialog = inject(MatDialog);
 
   ngOnInit() {
     this.fetchList();
@@ -51,7 +55,7 @@ export class Home implements OnInit {
         return res.map((debt: any) => ({
           ...debt,
           status: debt.status === 'PAID' ? 'Pago' : 
-                  debt.status === 'PENDING' ? 'Pendiente' : 'Cancelado'
+            debt.status === 'PENDING' ? 'Pendiente' : 'Cancelado'
         }));
       })
     )
@@ -75,15 +79,23 @@ export class Home implements OnInit {
     }
   }
 
-  openDebtDialog(debt?: Partial<IDebt>) {
+  onLogout(): void {
+    this.authService.logout(); 
+    this.toast.showSuccess("Sesión cerrada correctamente");
+    this.router.navigate(['/login']);
+  }
+
+  openDebtDialog(debt?: Partial<IDebt>, isReadOnly: boolean = false) {
     const dialogRef = this.dialog.open(DebtForm, {
       width: '400px',
-      data: debt,
+      data: { ...debt, isReadOnly },
       disableClose: true
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
+    dialogRef.afterClosed()
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe(result => {
+      if (result && !isReadOnly) {
         if (debt) {
           this.updateDebt(debt.id ?? '', result);
           console.log("editar", debt.id,result);
@@ -93,6 +105,10 @@ export class Home implements OnInit {
         }
       }
     });
+  }
+
+  view(debt: IDebt) {
+    this.openDebtDialog(debt, true);
   }
 
   updateDebt(id: string, debt: any) {

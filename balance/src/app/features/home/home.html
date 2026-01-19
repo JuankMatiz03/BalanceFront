@@ -1,81 +1,99 @@
 <div class="dashboard-container fade-in">
-  <header class="section-header">
-    <div class="header-left">
-      <h1>Mis Deudas</h1>
-      <p>Gestiona y controla tus compromisos financieros</p>
-    </div>
-    <button mat-raised-button color="primary" class="add-button" (click)="addDebt()">
-      <mat-icon>add</mat-icon>
-      NUEVA DEUDA
-    </button>
-  </header>
+    <header class="section-header">
+        <div class="header-left">
+            <h1>Mis Deudas</h1>
+            <p>Gestiona y controla tus compromisos financieros</p>
+        </div>
 
-  <mat-card class="table-card">
-    <div class="table-actions">
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Filtrar por estado</mat-label>
-        <mat-select (selectionChange)="applyFilter($event.value)" defaultValue="all">
-          <mat-option value="all">Todos los estados</mat-option>
-          <mat-option value="Pendiente">Pendiente</mat-option>
-          <mat-option value="Pago">Pago</mat-option>
-        </mat-select>
-        <mat-icon matPrefix>filter_list</mat-icon>
-      </mat-form-field>
-    </div>
+        <div class="header-actions">
+            <button mat-raised-button color="primary" class="add-button" (click)="addDebt()">
+                <mat-icon>add</mat-icon>
+                NUEVA DEUDA
+            </button>
 
-    <div class="table-responsive">
-      <table mat-table [dataSource]="dataSource" class="full-width-table">
-
-        <ng-container matColumnDef="description">
-          <th mat-header-cell *matHeaderCellDef> Descripción </th>
-          <td mat-cell *matCellDef="let element"> {{element.description}} </td>
-        </ng-container>
-
-        <ng-container matColumnDef="amount">
-          <th mat-header-cell *matHeaderCellDef> Valor </th>
-          <td mat-cell *matCellDef="let element"> {{element.amount | currency}} </td>
-        </ng-container>
-
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef> Estado </th>
-          <td mat-cell *matCellDef="let element">
-            <span class="status-badge" [ngClass]="element.status.toLowerCase()">
-              {{element.status}}
-            </span>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="text-center"> Acciones </th>
-          <td mat-cell *matCellDef="let element" class="text-center">
             <button 
                 mat-icon-button 
-                class="edit-btn" 
-                matTooltip="Editar" 
-                (click)="edit(element)"
-                [disabled]="element.status === 'Pago'"
+                class="logout-button" 
+                matTooltip="Cerrar Sesión" 
+                (click)="onLogout()"
             >
-              <mat-icon>edit</mat-icon>
+                <mat-icon>logout</mat-icon>
             </button>
-            <button mat-icon-button 
-                color="accent" 
-                matTooltip="Pagar" 
-                (click)="pay(element)" 
-                [disabled]="element.status === 'Pago'"
-            >
-              <mat-icon>payments</mat-icon>
-            </button>
-            <button mat-icon-button color="warn" matTooltip="Eliminar" 
-                (click)="deleteDebt(element)" 
-                [disabled]="element.status !== 'Pago'">
-            <mat-icon>delete</mat-icon>
-            </button>
-          </td>
-        </ng-container>
+        </div>
+    </header>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-      </table>
-    </div>
-  </mat-card>
+    <mat-card class="table-card">
+        <div class="table-actions">
+            <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>Filtrar por estado</mat-label>
+                <mat-select (selectionChange)="applyFilter($event.value)" defaultValue="all">
+                <mat-option value="all">Todos los estados</mat-option>
+                <mat-option value="Pendiente">Pendiente</mat-option>
+                <mat-option value="Pago">Pago</mat-option>
+                </mat-select>
+                <mat-icon matPrefix>filter_list</mat-icon>
+            </mat-form-field>
+        </div>
+
+        <div class="table-responsive">
+            <table mat-table [dataSource]="dataSource" class="full-width-table">
+                <ng-container matColumnDef="description">
+                    <th mat-header-cell *matHeaderCellDef> Descripción </th>
+                    <td mat-cell *matCellDef="let element"> {{element.description}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="amount">
+                    <th mat-header-cell *matHeaderCellDef> Valor </th>
+                    <td mat-cell *matCellDef="let element"> {{element.amount | currency}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef> Estado </th>
+                    <td mat-cell *matCellDef="let element">
+                        <span class="status-badge" [ngClass]="element.status.toLowerCase()">
+                            {{element.status}}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef class="text-center"> Acciones </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                        <button 
+                            mat-icon-button 
+                            class="edit-btn" 
+                            matTooltip="Editar" 
+                            (click)="edit(element)"
+                            [disabled]="element.status === 'Pago'"
+                        >
+                        <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button 
+                            color="primary" 
+                            matTooltip="Visualizar" 
+                            (click)="view(element)"
+                        >
+                            <mat-icon>visibility</mat-icon>
+                        </button>
+                        <button mat-icon-button 
+                            color="accent" 
+                            matTooltip="Pagar" 
+                            (click)="pay(element)" 
+                            [disabled]="element.status === 'Pago'"
+                        >
+                        <mat-icon>payments</mat-icon>
+                        </button>
+                        <button mat-icon-button color="warn" matTooltip="Eliminar" 
+                            (click)="deleteDebt(element)" 
+                            [disabled]="element.status !== 'Pago'">
+                        <mat-icon>delete</mat-icon>
+                        </button>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+        </div>
+    </mat-card>
 </div>
